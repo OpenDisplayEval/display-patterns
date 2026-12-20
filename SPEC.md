@@ -111,6 +111,37 @@ The core catalog, renderable with numpy alone (§req:success-criteria):
   survive a lossy chain (§req:success-criteria). Ported from a
   renderer's alignment-probe math, which retires its bespoke node in
   favor of generic primitives.
+- **Quad-link 2-sample interleave (2SI) identification** — an
+  assembled UHD or UHD-2 frame that divides into four links, each
+  distinct when viewed alone, with the division (`split_2si`,
+  `assemble_2si`) and a link-order decoder. The division follows ITU-R
+  BT.2077-1 Part 1 Table 1-A5: even lines feed sub-images 1 and 2, odd
+  lines 3 and 4, two consecutive samples at a time. Each link carries
+  an identity layer (background color, link number and name, the
+  samples and lines it carries, a count of pips, placed in the quadrant
+  matching its slot in the 4×2 cell) and a common layer identical on
+  every link (title, cell key). A check field of 1-pixel diagonals,
+  drawn in assembled coordinates, stays unbroken only in the correct
+  order, and one lit ID cell per link lets the decoder report the order
+  a receiver used, with a missing link reported as absent. The default
+  link colors are red, green, blue, and a half-scale gray; they sum to a
+  neutral and keep every link visibly lit, where black reads as an
+  absent signal.
+
+**Why the 2SI order check works at pixel scale:** a wrong link order
+moves pixels only within each 4×2 cell, so every cell keeps two pixels
+of each link and every local average is unchanged. No feature visible at
+viewing distance can reveal the order. The pattern checks it where it is
+observable: by loupe on the diagonals, whose four slot offsets along the
+diagonal (0, +2, −1, +1) are distinct, and by decoder. Color alone is
+rejected as the identity cue because color-vision deficiency, a range or
+matrix mismatch, and single-pixel color on an LED surface all defeat
+it; each link states its identity in color, text, count, and position.
+
+Labels are drawn from a built-in 5×7 bitmap font. **Why a bitmap font
+and not an imaging library:** a rasterizer's antialiasing puts
+intermediate code values on every stroke edge, which breaks exactness,
+and the core depends on numpy alone (§spec:package-shape).
 
 The `charts` extra adds chart production (§req:user-stories): a chart
 is authored as a YAML patch list carrying colorimetric values,

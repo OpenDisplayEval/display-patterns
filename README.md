@@ -76,6 +76,23 @@ The counter carries 1 to 31 bits and wraps at `2**bits` — 31 bits runs
 over a year at 60 Hz. Pass the frame index as a zero-dimensional array
 rather than a Python integer when compiling (see below).
 
+Render a quad-link 2-sample interleave (2SI) identification frame,
+divide it into the four links a quad-link interface carries, and read
+back the order a receiver assembled them in:
+
+```python
+from display_patterns import decode_link_order, quad_link_2si, split_2si
+
+frame = quad_link_2si(width=3840, height=2160, bit_depth=10)  # UHD-2: 7680x4320
+links = split_2si(frame)  # four 1920x1080 links, link 1 first
+assert decode_link_order(frame, bit_depth=10) == (1, 2, 3, 4)
+```
+
+Each link shows its own color, number, and the samples and lines it
+carries. In the assembled frame, the order shows only at pixel scale: zoom
+into the diagonals at the bottom left, which stay unbroken only in the
+correct order.
+
 ## Backends
 
 Every core pattern renders through the `xp` namespace with an optional
@@ -126,8 +143,10 @@ write_chart_tiff("my_chart.tiff", image, layout)
 
 - `display_patterns` / `display_patterns.patterns` — the core catalog:
   `checkerboard` (one color renders a solid), `ROI`, `ColorRangeError`,
-  and the temporal-alignment counter panel (`PanelGeometry`,
-  `render_counter_panel`, `decode_counter`). The root is the canonical
+  the temporal-alignment counter panel (`PanelGeometry`,
+  `render_counter_panel`, `decode_counter`), and the 2SI
+  identification pattern (`quad_link_2si`, `split_2si`,
+  `assemble_2si`, `decode_link_order`). The root is the canonical
   import surface; no dependency beyond numpy — torch renders through
   the `xp` parameter without ever being required.
 - `display_patterns.image_generators` — legacy class surface

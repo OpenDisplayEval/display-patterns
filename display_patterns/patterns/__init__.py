@@ -36,12 +36,22 @@ from display_patterns.patterns._fills import (
     ColorRangeError,
     checkerboard,
 )
+from display_patterns.patterns._two_sample_interleave import (
+    assemble_2si,
+    decode_link_order,
+    quad_link_2si,
+    split_2si,
+)
 
 __all__ = [
     "ROI",
     "ColorRangeError",
     "PanelGeometry",
+    "assemble_2si",
     "checkerboard",
     "decode_counter",
+    "decode_link_order",
+    "quad_link_2si",
     "render_counter_panel",
+    "split_2si",
 ]

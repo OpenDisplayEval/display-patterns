@@ -53,11 +53,14 @@ _CHECK_FRACTION = 0.76
 # Fraction of a box left as margin around the text drawn into it.
 _MARGIN_FRACTION = 0.12
 
-# Diagonal spacing in the check field. A wrong order shifts a slot's
-# pixels by (2, 0), (0, 1) or (2, 1) samples and lines, which moves them
-# across the diagonals by 2, -1 or 1; a period above 4 keeps every such
-# shift off the line.
-_DIAGONAL_PERIOD = 8
+# Diagonal spacing in the check field, in layout cells, so the lines sit
+# the same fraction of the frame apart at any size: 32 pixels at UHD and
+# 64 at UHD-2, far enough apart that a monitor scaling the frame to its
+# panel shows separate lines instead of a fine texture. A wrong order
+# shifts a slot's pixels by (2, 0), (0, 1) or (2, 1) samples and lines,
+# which moves them across the diagonals by 2, -1 or 1; any period above 4
+# keeps every such shift off the line.
+_DIAGONAL_CELLS = 8
 
 # Panel gray behind the common layer, as a fraction of full scale:
 # distinct from the default fourth link's mid gray, and lit enough to
@@ -110,7 +113,7 @@ class Layout:
     check_field: Rect
     key: tuple[Rect, ...]
     id_cells: tuple[Rect, ...]
-    period: int = _DIAGONAL_PERIOD
+    period: int
 
     def pixel_rect(self, rect: Rect) -> Rect:
         """Returns ``rect`` in sub-image pixels, clipped to the sub-image."""
@@ -199,6 +202,7 @@ def layout_for(width: int, height: int) -> Layout:
         check_field=check_field,
         key=key,
         id_cells=id_cells,
+        period=_DIAGONAL_CELLS * scale,
     )
 
 

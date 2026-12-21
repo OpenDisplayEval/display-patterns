@@ -266,6 +266,16 @@ class TestOrderCheck:
 
         assert decode_link_order(assemble_2si(links), bit_depth=12) == (1, 2, None, 4)
 
+    def test_diagonals_sit_the_same_fraction_of_the_frame_apart(self) -> None:
+        """The diagonals are spaced in layout cells, so a monitor that
+        scales UHD-2 down to its panel still shows them as separate lines
+        rather than a fine texture: 32 pixels apart at UHD, 64 at UHD-2."""
+        uhd = layout_for(3840 // 2, 2160 // 2)
+        uhd2 = layout_for(7680 // 2, 4320 // 2)
+
+        assert uhd.period == 32
+        assert uhd2.period == 2 * uhd.period
+
     def test_diagonals_are_unbroken_only_in_the_correct_order(self) -> None:
         """The check field draws 1-pixel diagonals in the assembled
         frame. Every one of the 23 wrong orders moves some pixels off

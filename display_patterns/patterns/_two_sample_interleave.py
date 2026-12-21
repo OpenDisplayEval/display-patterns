@@ -20,11 +20,12 @@ instead (§spec:catalog):
   pips, placed in the quadrant matching the link's slot in the cell;
 - a common layer identical on every link (title band, cell key), which
   reads cleanly when assembled in any order;
-- a check field of 1-pixel diagonals in the assembled frame, which any
-  wrong order breaks into a staircase, and one lit ID cell per link,
-  which :func:`decode_link_order` reads back.
+- a check field of 1-pixel diagonals in the assembled frame, captioned
+  directly above, which any wrong order breaks into a staircase, and one
+  lit ID cell per link, which :func:`decode_link_order` reads back.
 """
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -70,7 +71,9 @@ _REC709_LUMA = (0.2126, 0.7152, 0.0722)
 _DEFAULT_NAMES = ("RED", "GREEN", "BLUE", "GRAY 50%")
 _SAMPLE_LABELS = ("SAMPLES 4M 4M+1", "SAMPLES 4M+2 4M+3") * 2
 _LINE_LABELS = ("EVEN LINES",) * 2 + ("ODD LINES",) * 2
-_CHECK_CAPTION = "ZOOM IN: UNBROKEN DIAGONALS = LINK ORDER OK"
+# Three short lines, because the caption shares the check field's column
+# and one line would not fit its width.
+_CHECK_CAPTION = ("ZOOM IN:", "UNBROKEN DIAGONALS", "= LINK ORDER OK")
 _PIP = "#"
 
 # Per-link palette indices into the coarse layout map.
@@ -103,6 +106,7 @@ class Layout:
     title: Rect
     quadrants: tuple[Rect, Rect, Rect, Rect]
     check_band: Rect
+    check_caption: Rect
     check_field: Rect
     key: tuple[Rect, ...]
     id_cells: tuple[Rect, ...]
@@ -144,7 +148,13 @@ def layout_for(width: int, height: int) -> Layout:
     margin = max(1, round((rows - check_start) * _MARGIN_FRACTION))
     top, bottom = check_start + margin, rows - margin
     third = cols // 3
-    check_field = (top, bottom, margin, third - margin)
+    # The caption takes the top of the field's column at its smallest
+    # magnification, padded by the margin _draw_lines keeps, so it reads as
+    # the diagonals' label; the diagonals fill the rest.
+    caption_text_rows = len(_CHECK_CAPTION) * _glyphs.CELL_HEIGHT
+    caption_stop = top + math.ceil(caption_text_rows / (1 - _MARGIN_FRACTION))
+    check_caption = (top, caption_stop, margin, third - margin)
+    check_field = (caption_stop, bottom, margin, third - margin)
 
     # The key draws the 4x2 cell as two rows of two double-wide boxes,
     # one per sample pair, so its aspect matches the cell's.
@@ -185,6 +195,7 @@ def layout_for(width: int, height: int) -> Layout:
         title=(0, title_stop, 0, cols),
         quadrants=quadrants,
         check_band=(check_start, rows, 0, cols),
+        check_caption=check_caption,
         check_field=check_field,
         key=key,
         id_cells=id_cells,
@@ -333,7 +344,7 @@ def _draw_maps(layout: Layout, names: Sequence[str], title: str) -> np.ndarray:
     maps = np.full((_LINKS, layout.rows, layout.cols), _BG, dtype=np.int32)
     for link, canvas in enumerate(maps):
         _fill(canvas, layout.title, _PANEL)
-        _draw_lines(canvas, layout.title, [(title, 2), (_CHECK_CAPTION, 1)], _WHITE)
+        _draw_lines(canvas, layout.title, [(title, 1)], _WHITE)
 
         identity = [
             (f"LINK {link + 1}", 3),
@@ -345,6 +356,9 @@ def _draw_maps(layout: Layout, names: Sequence[str], title: str) -> np.ndarray:
         _draw_lines(canvas, layout.quadrants[link], identity, _BG_INK)
 
         _fill(canvas, layout.check_band, _PANEL)
+        _draw_lines(
+            canvas, layout.check_caption, [(line, 1) for line in _CHECK_CAPTION], _WHITE
+        )
         _fill(canvas, layout.check_field, _CHECK)
         for slot, box in enumerate(layout.key):
             _fill(canvas, box, _KEY + slot)

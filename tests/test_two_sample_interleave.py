@@ -168,6 +168,33 @@ class TestPattern:
         for link in links[1:]:
             np.testing.assert_array_equal(link[r0:r1, c0:c1], links[0][r0:r1, c0:c1])
 
+    @pytest.mark.parametrize(("width", "height"), [(1920, 1080), (3840, 2160)])
+    def test_check_caption_sits_directly_above_the_diagonals(
+        self, width: int, height: int
+    ) -> None:
+        """The caption telling the viewer to zoom into the diagonals sits
+        right above them, spanning the same columns, so it reads as theirs."""
+        layout = layout_for(width // 2, height // 2)
+        cr0, cr1, cc0, cc1 = layout.check_caption
+        fr0, _fr1, fc0, fc1 = layout.check_field
+        br0, _br1, _bc0, _bc1 = layout.check_band
+
+        assert (cc0, cc1) == (fc0, fc1)
+        assert cr1 == fr0
+        assert br0 <= cr0 < cr1
+
+    def test_check_caption_is_drawn_identically_on_every_link(self) -> None:
+        """The caption is common layer: white ink, the same on all four
+        links, so it reads cleanly in any assembly order."""
+        links = split_2si(_render())
+        layout = layout_for(HD_WIDTH // 2, HD_HEIGHT // 2)
+        r0, r1, c0, c1 = layout.pixel_rect(layout.check_caption)
+        box = links[0][r0:r1, c0:c1]
+
+        assert np.any(np.all(box == CODE_MAX_12, axis=-1))
+        for link in links[1:]:
+            np.testing.assert_array_equal(link[r0:r1, c0:c1], box)
+
     def test_still_ignores_the_frame_index(self) -> None:
         """The pattern is a still: every frame index renders the same."""
         np.testing.assert_array_equal(_render(frame=0), _render(frame=99))

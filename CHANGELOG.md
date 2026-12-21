@@ -1,3 +1,10 @@
+## [0.3.2](https://github.com/OpenDisplayEval/display-patterns/compare/v0.3.1...v0.3.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **patterns:** space the 2SI check diagonals in layout cells ([#33](https://github.com/OpenDisplayEval/display-patterns/issues/33)) ([8100680](https://github.com/OpenDisplayEval/display-patterns/commit/810068076c1e897af8d05534215f881005bb3ca2))
+
 ## [0.3.1](https://github.com/OpenDisplayEval/display-patterns/compare/v0.3.0...v0.3.1) (2026-12-21)
 
 

@@ -1,3 +1,10 @@
+## [0.3.1](https://github.com/OpenDisplayEval/display-patterns/compare/v0.3.0...v0.3.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **patterns:** caption the 2SI check field directly above its diagonals ([#32](https://github.com/OpenDisplayEval/display-patterns/issues/32)) ([6e4cddf](https://github.com/OpenDisplayEval/display-patterns/commit/6e4cddfea64546282f25ba992a8e11d3c1a05e5c))
+
 # [0.3.0](https://github.com/OpenDisplayEval/display-patterns/compare/v0.2.1...v0.3.0) (2026-12-20)
 
 
